@@ -616,6 +616,6 @@ textarea { resize: vertical; min-height: 82px; }
 .intro-statement p { font-size: 1rem; font-weight: 500; color: #d1fae5; max-width: 680px; margin: auto; }
 
 /* ---------- RI LOGO + ACCOUNT ACTIONS ---------- */
-.brand-logo { height: 40px; width: auto; }
+.brand-logo { height: 20px; width: auto; }
 .saved-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
 .btn-mini { padding: 5px 12px; font-size: 0.78rem; }
