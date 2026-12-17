@@ -145,21 +145,18 @@ img { max-width: 100%; display: block; }
   position: relative;
 }
 .intro-avatar-glow {
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  padding: 10px;
-  background: radial-gradient(circle, rgba(190, 242, 100, 0.55) 0%, rgba(220, 252, 231, 0.25) 65%, transparent 75%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 240px;    /* was 320px */
+  height: 240px;   /* was 320px */
+  /* keep the other lines */
 }
 .intro-avatar {
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #e5e7eb;
+  width: 200px;    /* was 280px */
+  height: 200px;   /* was 280px */
+  object-fit: contain;   /* was cover */
+  padding: 24px;         /* new: keeps the logo inside the circle */
+  background: #fff;      /* was #e5e7eb */
+  /* keep the other lines */
+}
   box-shadow: 0 16px 40px rgba(22, 163, 74, 0.16);
 }
 .feature-strip {
