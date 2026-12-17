@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESUMEIT — Smart Resume & Bio-Data Builder</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand"><img src="logo.svg" class="brand-logo" alt="RI logo" /> <b class="brand-text">RESUME<span>IT</span></b></a>
+      <button class="nav-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="builder.html">Details Form</a></li>
+        <li><a href="resume.html">Resume</a></li>
+        <li><a href="biodata.html">Bio-Data</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a id="navAuthBtn" href="login.html" class="btn btn-outline">Login / Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="intro-shell">
+    <section class="intro-hero">
+      <div>
+        <div class="intro-hello"><span class="hello-word"><span style="--i:0">H</span><span style="--i:1">e</span><span style="--i:2">l</span><span style="--i:3">l</span><span style="--i:4">o</span></span>, I'm <span class="wave-hand">👋</span></div>
+        <div class="intro-name" id="introName">RESUMEIT</div>
+        <p class="intro-bio" id="introBio">
+          Build an ATS-friendly Resume and a structured Bio-Data in minutes. Customize 4 modern templates, edit directly on the page, and keep your full history saved right on your device.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="login.html" id="introCta" class="btn btn-dark">Start Building Now</a>
+          <a href="profile.html" class="btn btn-soft">View Profile</a>
+        </div>
+      </div>
+      <div class="intro-avatar-wrap">
+        <div class="intro-avatar-glow">
+          <img id="introAvatar" class="intro-avatar" alt="User Portrait" />
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-strip">
+      <span><i class="fa-solid fa-file-lines"></i> 4 ATS Templates</span>
+      <span><i class="fa-solid fa-id-card"></i> Separate Bio-Data</span>
+      <span><i class="fa-solid fa-pen-to-square"></i> Live Inline Edit</span>
+      <span><i class="fa-solid fa-clock-rotate-left"></i> Persistent History</span>
+      <span><i class="fa-solid fa-mobile-screen"></i> Mobile & Laptop</span>
+    </section>
+
+    <section class="intro-statement">
+      <h2>First impressions carry <mark>real weight.</mark></h2>
+      <p>RESUMEIT turns your education, skills and milestones into recruiter-ready Resumes and clean Bio-Data sheets. Switch layouts, edit in real time and export anytime.</p>
+    </section>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    $(function () {
+      const user = getCurrentUserData();
+      if (user) {
+        $('#introName').text(user.name || 'RESUMEIT');
+        $('#introBio').text(user.summary);
+        $('#introAvatar').attr('src', user.photo || DEFAULT_AVATAR);
+        $('#introCta').text('Open My Resume').attr('href', 'resume.html');
+      } else {
+        $('#introAvatar').attr('src', DEFAULT_AVATAR);
+      }
+      addHistory('Visited RESUMEIT Intro Page');
+    });
+  </script>
+</body>
+</html>

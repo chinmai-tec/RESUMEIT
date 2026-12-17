@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enter Details — RESUMEIT</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand"><img src="logo.svg" class="brand-logo" alt="RI logo" /> <b class="brand-text">RESUME<span>IT</span></b></a>
+      <button class="nav-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="builder.html" class="active">Details Form</a></li>
+        <li><a href="resume.html">Resume</a></li>
+        <li><a href="biodata.html">Bio-Data</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a id="navAuthBtn" href="login.html" class="btn btn-outline">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div style="text-align:center; margin-bottom:10px;">
+      <h1 style="font-size:1.8rem; color:var(--dark);">Complete Your Resume & Bio-Data Details</h1>
+      <p style="color:var(--muted); font-size:0.92rem;">Switch tabs below using the Tap-Pill-Glide bar. Your data powers both pages automatically.</p>
+    </div>
+
+    <!-- Tap-Pill-Glide Section Switcher -->
+    <div class="pill-glide-wrap">
+      <div id="builderPillNav" class="pill-glide-nav">
+        <div class="pill-glider"></div>
+        <button type="button" class="pill-btn active" data-value="step-personal">1. Profile & Photo</button>
+        <button type="button" class="pill-btn" data-value="step-resume">2. Resume Info</button>
+        <button type="button" class="pill-btn" data-value="step-biodata">3. Bio-Data Info</button>
+      </div>
+    </div>
+
+    <!-- Skeleton Handoff (shown while building) -->
+    <div id="builderSkeleton" class="skeleton-stage">
+      <div class="skel-header">
+        <div class="skel skel-circle"></div>
+        <div style="flex:1;">
+          <div class="skel skel-title"></div>
+          <div class="skel skel-line" style="width:65%;"></div>
+        </div>
+      </div>
+      <div class="skel skel-line"></div>
+      <div class="skel skel-line" style="width:80%;"></div>
+      <div class="skel-grid">
+        <div class="skel skel-box"></div>
+        <div class="skel skel-box"></div>
+      </div>
+      <p style="text-align:center; margin-top:18px; color:var(--teal-dark); font-weight:600;">Building your ATS Resume & Bio-Data...</p>
+    </div>
+
+    <form id="detailsForm" class="card">
+      <!-- STEP 1: PERSONAL -->
+      <div id="step-personal" class="builder-step">
+        <h2 style="margin-bottom:16px; color:var(--teal-dark);">Profile & Contact Details</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="f_name" required />
+          </div>
+          <div class="form-group">
+            <label>Professional Title / Role</label>
+            <input type="text" id="f_title" placeholder="e.g., Frontend Developer" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="f_email" required />
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="f_phone" placeholder="+91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label>City / Location</label>
+            <input type="text" id="f_location" placeholder="Bengaluru, India" />
+          </div>
+          <div class="form-group">
+            <label>Profile Photo (Optional — defaults to avatar)</label>
+            <input type="file" id="f_photo" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="text" id="f_linkedin" />
+          </div>
+          <div class="form-group">
+            <label>GitHub / Portfolio URL</label>
+            <input type="text" id="f_github" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: RESUME -->
+      <div id="step-resume" class="builder-step" style="display:none;">
+        <h2 style="margin-bottom:16px; color:var(--teal-dark);">Resume Information</h2>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Professional Summary / Career Objective</label>
+            <textarea id="f_summary"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Technical & Soft Skills (comma-separated)</label>
+            <input type="text" id="f_skills" placeholder="HTML, CSS, JavaScript, Python, SQL" />
+          </div>
+          <div class="form-group full">
+            <label>Education (one per line)</label>
+            <textarea id="f_education" placeholder="B.Tech CSE | College Name | 2023-2027 | CGPA 8.8"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Work Experience / Internships (one per line)</label>
+            <textarea id="f_experience"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Key Projects (one per line)</label>
+            <textarea id="f_projects"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Certifications & Achievements</label>
+            <input type="text" id="f_certifications" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: BIO-DATA -->
+      <div id="step-biodata" class="builder-step" style="display:none;">
+        <h2 style="margin-bottom:16px; color:var(--teal-dark);">Bio-Data Specific Information</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="f_dob" />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="f_gender">
+              <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Father's Name</label>
+            <input type="text" id="f_fatherName" />
+          </div>
+          <div class="form-group">
+            <label>Mother's Name</label>
+            <input type="text" id="f_motherName" />
+          </div>
+          <div class="form-group">
+            <label>Marital Status</label>
+            <select id="f_maritalStatus">
+              <option>Single</option><option>Married</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nationality</label>
+            <input type="text" id="f_nationality" />
+          </div>
+          <div class="form-group">
+            <label>Languages Known</label>
+            <input type="text" id="f_languages" />
+          </div>
+          <div class="form-group">
+            <label>Hobbies & Interests</label>
+            <input type="text" id="f_hobbies" />
+          </div>
+          <div class="form-group full">
+            <label>Strengths</label>
+            <input type="text" id="f_strengths" />
+          </div>
+          <div class="form-group full">
+            <label>Permanent Address</label>
+            <textarea id="f_address"></textarea>
+          </div>
+          <div class="form-group full">
+            <label>Declaration</label>
+            <textarea id="f_declaration"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px; flex-wrap:wrap;">
+        <button type="submit" class="btn btn-green"><i class="fa-solid fa-wand-magic-sparkles"></i> Save & Generate Resume</button>
+        <button type="button" id="saveGoBio" class="btn btn-dark"><i class="fa-solid fa-id-card"></i> Save & Open Bio-Data</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    $(function () {
+      if (!getSession()) { window.location.href = 'login.html'; return; }
+      const user = getCurrentUserData();
+      let uploadedPhoto = user.photo || '';
+
+      const fields = ['name','title','email','phone','location','linkedin','github','summary','skills','education','experience','projects','certifications','dob','gender','fatherName','motherName','maritalStatus','nationality','languages','hobbies','strengths','address','declaration'];
+      fields.forEach(k => $(`#f_${k}`).val(user[k] || ''));
+
+      $('#f_photo').on('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        resizeImage(file, data => { uploadedPhoto = data; });
+      });
+
+      initPillGlide('#builderPillNav', function (stepId) {
+        $('.builder-step').hide();
+        $('#' + stepId).fadeIn(200);
+      });
+
+      function saveAndRedirect(targetPage) {
+        const updated = { ...user, photo: uploadedPhoto, profileCompleted: true };
+        fields.forEach(k => updated[k] = $(`#f_${k}`).val().trim());
+        if (!saveCurrentUserData(updated)) {
+          showCheckmarkToast('Could not save. Browser storage is full or blocked.');
+          return;
+        }
+        addHistory(`Saved Resume & Bio-Data details`);
+
+        $('#detailsForm').hide();
+        $('#builderSkeleton').fadeIn(150);
+        setTimeout(() => {
+          showCheckmarkToast('Resume & Bio-Data Built!');
+          setTimeout(() => window.location.href = targetPage, 900);
+        }, 1000);
+      }
+
+      $('#detailsForm').on('submit', e => { e.preventDefault(); saveAndRedirect('resume.html'); });
+      $('#saveGoBio').on('click', () => saveAndRedirect('biodata.html'));
+    });
+  </script>
+</body>
+</html>

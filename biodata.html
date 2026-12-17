@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bio-Data — RESUMEIT</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand"><img src="logo.svg" class="brand-logo" alt="RI logo" /> <b class="brand-text">RESUME<span>IT</span></b></a>
+      <button class="nav-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="builder.html">Details Form</a></li>
+        <li><a href="resume.html">Resume</a></li>
+        <li><a href="biodata.html" class="active">Bio-Data</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a id="navAuthBtn" href="login.html" class="btn btn-outline">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="pill-glide-wrap">
+      <div id="bioPillNav" class="pill-glide-nav">
+        <div class="pill-glider"></div>
+        <button type="button" class="pill-btn active" data-value="formal">Formal Table Bio-Data</button>
+        <button type="button" class="pill-btn" data-value="modern">Modern Card Bio-Data</button>
+      </div>
+    </div>
+
+    <div class="doc-toolbar">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="toggleBioEdit" class="btn btn-soft"><i class="fa-solid fa-pen"></i> Enable Live Edit</button>
+        <button id="saveBioEdit" class="btn btn-green" style="display:none;"><i class="fa-solid fa-check"></i> Save Bio-Data</button>
+        <a href="builder.html" class="btn btn-outline"><i class="fa-solid fa-sliders"></i> Edit Full Form</a>
+      </div>
+      <button onclick="window.print()" class="btn btn-dark"><i class="fa-solid fa-download"></i> Print / Save PDF</button>
+    </div>
+
+    <div id="bioSkeleton" class="skeleton-stage">
+      <div class="skel skel-title"></div>
+      <div class="skel skel-line"></div>
+      <div class="skel skel-line" style="width:75%;"></div>
+      <div class="skel skel-box" style="margin-top:16px;"></div>
+    </div>
+
+    <article id="bioPaper" class="doc-paper"></article>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    $(function () {
+      if (!getSession()) { window.location.href = 'login.html'; return; }
+      let user = getCurrentUserData();
+      let editing = false;
+
+      function renderBio(layout) {
+        user.bioLayout = layout;
+        saveCurrentUserData(user);
+
+        const rows = [
+          ['Full Name', 'name'], ['Date of Birth', 'dob'], ['Gender', 'gender'],
+          ["Father's Name", 'fatherName'], ["Mother's Name", 'motherName'],
+          ['Marital Status', 'maritalStatus'], ['Nationality', 'nationality'],
+          ['Languages Known', 'languages'], ['Email Address', 'email'],
+          ['Phone Number', 'phone'], ['Permanent Address', 'address'],
+          ['Hobbies & Interests', 'hobbies'], ['Strengths', 'strengths']
+        ];
+
+        const detailsHtml = layout === 'modern'
+          ? `<div class="bio-modern-grid">${rows.map(([lbl, key]) => `
+              <div class="bio-mini-card"><small>${lbl}</small><strong data-field="${key}">${user[key] || '—'}</strong></div>
+            `).join('')}</div>`
+          : `<table class="bio-table">${rows.map(([lbl, key]) => `
+              <tr><th>${lbl}</th><td data-field="${key}">${user[key] || '—'}</td></tr>
+            `).join('')}</table>`;
+
+        $('#bioPaper').html(`
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; border-bottom:2px solid var(--teal-dark); padding-bottom:16px; margin-bottom:18px; flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:1.85rem; color:var(--teal-dark); letter-spacing:1px;">BIO-DATA</h1>
+              <p style="color:var(--muted); font-size:0.9rem;">Personal & Academic Particulars</p>
+            </div>
+            <img src="${user.photo || DEFAULT_AVATAR}" style="width:94px;height:94px;border-radius:12px;object-fit:cover;border:2px solid var(--green-accent);" alt="Profile Photo" />
+          </div>
+          ${detailsHtml}
+          <div class="res-section">
+            <h3>Educational Qualifications</h3>
+            <p data-field="education" style="white-space:pre-line;">${user.education || '—'}</p>
+          </div>
+          <div class="res-section">
+            <h3>Declaration</h3>
+            <p data-field="declaration">${user.declaration}</p>
+            <div style="display:flex; justify-content:space-between; margin-top:28px; font-weight:700; color:var(--dark);">
+              <span>Place: ${user.location || '—'}</span>
+              <span>Signature: ${user.name}</span>
+            </div>
+          </div>
+        `);
+      }
+
+      const startLayout = user.bioLayout || 'formal';
+      $('#bioPillNav .pill-btn').removeClass('active').filter(`[data-value="${startLayout}"]`).addClass('active');
+      initPillGlide('#bioPillNav', layout => {
+        addHistory(`Switched Bio-Data layout to ${layout}`);
+        runSkeletonHandoff('#bioPaper', '#bioSkeleton', 550, () => renderBio(layout));
+      });
+      runSkeletonHandoff('#bioPaper', '#bioSkeleton', 650, () => renderBio(startLayout));
+
+      $('#toggleBioEdit').on('click', function () {
+        editing = !editing;
+        $('#bioPaper').toggleClass('edit-active', editing);
+        $('#bioPaper [data-field]').attr('contenteditable', editing);
+        $('#saveBioEdit').toggle(editing);
+        $(this).html(editing ? '<i class="fa-solid fa-xmark"></i> Cancel Edit' : '<i class="fa-solid fa-pen"></i> Enable Live Edit');
+      });
+
+      $('#saveBioEdit').on('click', function () {
+        $('#bioPaper [data-field]').each(function () {
+          user[$(this).data('field')] = $(this).text().trim();
+        });
+        saveCurrentUserData(user);
+        addHistory('Edited Bio-Data inline');
+        editing = false;
+        $('#bioPaper').removeClass('edit-active').find('[data-field]').attr('contenteditable', false);
+        $('#saveBioEdit').hide();
+        $('#toggleBioEdit').html('<i class="fa-solid fa-pen"></i> Enable Live Edit');
+        showCheckmarkToast('Bio-Data saved!');
+      });
+    });
+  </script>
+</body>
+</html>
