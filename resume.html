@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume — RESUMEIT</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand"><img src="logo.svg" class="brand-logo" alt="RI logo" /> <b class="brand-text">RESUME<span>IT</span></b></a>
+      <button class="nav-toggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="resume.html" class="active">Resume</a></li>
+        <li><a href="biodata.html">Bio-Data</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a id="navAuthBtn" href="login.html" class="btn btn-outline">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Tap-Pill-Glide Template Selector (4 Templates) -->
+    <div class="pill-glide-wrap">
+      <div id="templatePillNav" class="pill-glide-nav">
+        <div class="pill-glider"></div>
+        <button type="button" class="pill-btn active" data-value="ats">ATS Classic</button>
+        <button type="button" class="pill-btn" data-value="modern">Modern Split</button>
+        <button type="button" class="pill-btn" data-value="executive">Executive Bold</button>
+        <button type="button" class="pill-btn" data-value="minimal">Minimalist</button>
+      </div>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="doc-toolbar">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="toggleEditBtn" class="btn btn-soft"><i class="fa-solid fa-pen"></i> Enable Live Edit</button>
+        <button id="saveInlineBtn" class="btn btn-green" style="display:none;"><i class="fa-solid fa-check"></i> Save Edits</button>
+      </div>
+      <button onclick="window.print()" class="btn btn-dark"><i class="fa-solid fa-download"></i> Print / Save PDF</button>
+    </div>
+
+    <!-- Skeleton Handoff -->
+    <div id="resumeSkeleton" class="skeleton-stage">
+      <div class="skel-header">
+        <div class="skel skel-circle"></div>
+        <div style="flex:1;">
+          <div class="skel skel-title"></div>
+          <div class="skel skel-line" style="width:60%;"></div>
+        </div>
+      </div>
+      <div class="skel skel-line"></div>
+      <div class="skel skel-line" style="width:88%;"></div>
+      <div class="skel-grid">
+        <div class="skel skel-box"></div>
+        <div class="skel skel-box"></div>
+      </div>
+    </div>
+
+    <!-- Rendered Resume Paper -->
+    <article id="resumePaper" class="doc-paper"></article>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    $(function () {
+      if (!getSession()) { window.location.href = 'login.html'; return; }
+      let user = getCurrentUserData();
+      let isEditing = false;
+
+      function formatLines(text) {
+        return (text || '').split('\n').filter(Boolean).map(l => `<p style="margin-bottom:6px;">• ${l}</p>`).join('');
+      }
+
+      function renderResume(tpl) {
+        user.resumeTemplate = tpl;
+        saveCurrentUserData(user);
+        const skillsHtml = (user.skills || '').split(',').filter(Boolean)
+          .map(s => `<span class="skill-tag">${s.trim()}</span>`).join('');
+        const metaLine = `${user.email} &nbsp;|&nbsp; ${user.phone} &nbsp;|&nbsp; ${user.location} &nbsp;|&nbsp; ${user.linkedin}`;
+
+        const sections = `
+          <div class="res-section"><h3>Professional Summary</h3><p data-field="summary">${user.summary}</p></div>
+          <div class="res-section"><h3>Technical Skills</h3><div class="skill-tags" data-field="skills">${skillsHtml}</div></div>
+          <div class="res-section"><h3>Education</h3><div data-field="education">${formatLines(user.education)}</div></div>
+          <div class="res-section"><h3>Experience</h3><div data-field="experience">${formatLines(user.experience)}</div></div>
+          <div class="res-section"><h3>Projects</h3><div data-field="projects">${formatLines(user.projects)}</div></div>
+          <div class="res-section"><h3>Certifications</h3><p data-field="certifications">${user.certifications}</p></div>
+        `;
+
+        const $paper = $('#resumePaper').removeClass('tpl-ats tpl-modern tpl-executive tpl-minimal');
+
+        if (tpl === 'modern') {
+          $paper.addClass('tpl-modern').html(`
+            <aside class="res-sidebar">
+              <img src="${user.photo || DEFAULT_AVATAR}" class="res-photo" alt="Photo" />
+              <h2 data-field="name">${user.name}</h2>
+              <p style="color:var(--green-accent); font-weight:600; margin-bottom:16px;" data-field="title">${user.title}</p>
+              <div class="res-section"><h3>Contact</h3><p style="font-size:0.84rem; word-break:break-word;">${user.email}<br>${user.phone}<br>${user.location}<br>${user.github}</p></div>
+              <div class="res-section"><h3>Skills</h3><div class="skill-tags">${skillsHtml}</div></div>
+            </aside>
+            <div class="res-main">
+              <div class="res-section" style="margin-top:0;"><h3>Summary</h3><p data-field="summary">${user.summary}</p></div>
+              <div class="res-section"><h3>Education</h3><div data-field="education">${formatLines(user.education)}</div></div>
+              <div class="res-section"><h3>Experience</h3><div data-field="experience">${formatLines(user.experience)}</div></div>
+              <div class="res-section"><h3>Projects</h3><div data-field="projects">${formatLines(user.projects)}</div></div>
+              <div class="res-section"><h3>Certifications</h3><p data-field="certifications">${user.certifications}</p></div>
+            </div>
+          `);
+        } else if (tpl === 'executive') {
+          $paper.addClass('tpl-executive').html(`
+            <div class="res-header">
+              <div>
+                <h1 data-field="name">${user.name}</h1>
+                <div style="font-size:1.05rem; opacity:0.9;" data-field="title">${user.title}</div>
+                <div class="res-meta" style="margin-top:8px;">${metaLine}</div>
+              </div>
+              <img src="${user.photo || DEFAULT_AVATAR}" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #a7f3d0;" alt="Photo"/>
+            </div>
+            <div class="res-body">${sections}</div>
+          `);
+        } else if (tpl === 'minimal') {
+          $paper.addClass('tpl-minimal').html(`
+            <div class="res-header">
+              <div><h1 data-field="name">${user.name}</h1><p style="color:var(--green-accent); font-weight:600;" data-field="title">${user.title}</p></div>
+              <div class="res-meta" style="text-align:right;">${user.email}<br>${user.phone} · ${user.location}</div>
+            </div>
+            ${sections}
+          `);
+        } else {
+          $paper.addClass('tpl-ats').html(`
+            <div class="res-header">
+              <h1 data-field="name">${user.name}</h1>
+              <div style="font-weight:600; color:var(--green-accent);" data-field="title">${user.title}</div>
+              <div class="res-meta">${metaLine}</div>
+            </div>
+            ${sections}
+          `);
+        }
+      }
+
+      // Set initial active pill from saved preference
+      const startTpl = user.resumeTemplate || 'ats';
+      $('#templatePillNav .pill-btn').removeClass('active').filter(`[data-value="${startTpl}"]`).addClass('active');
+
+      initPillGlide('#templatePillNav', function (tpl) {
+        addHistory(`Switched Resume template to ${tpl.toUpperCase()}`);
+        runSkeletonHandoff('#resumePaper', '#resumeSkeleton', 650, () => renderResume(tpl));
+      });
+
+      // Initial Skeleton Handoff
+      runSkeletonHandoff('#resumePaper', '#resumeSkeleton', 750, () => renderResume(startTpl));
+
+      // Inline Live Editing
+      $('#toggleEditBtn').on('click', function () {
+        isEditing = !isEditing;
+        $('#resumePaper').toggleClass('edit-active', isEditing);
+        $('#resumePaper [data-field]').attr('contenteditable', isEditing);
+        $('#saveInlineBtn').toggle(isEditing);
+        $(this).html(isEditing ? '<i class="fa-solid fa-xmark"></i> Cancel Edit' : '<i class="fa-solid fa-pen"></i> Enable Live Edit');
+      });
+
+      $('#saveInlineBtn').on('click', function () {
+        $('#resumePaper [data-field]').each(function () {
+          const field = $(this).data('field');
+          if (field !== 'skills') {
+            user[field] = $(this).text().replace(/•\s*/g, '').trim();
+          }
+        });
+        saveCurrentUserData(user);
+        addHistory('Edited Resume inline and saved changes');
+        isEditing = false;
+        $('#resumePaper').removeClass('edit-active');
+        $('#resumePaper [data-field]').attr('contenteditable', false);
+        $('#saveInlineBtn').hide();
+        $('#toggleEditBtn').html('<i class="fa-solid fa-pen"></i> Enable Live Edit');
+        showCheckmarkToast('Resume changes saved!');
+      });
+    });
+  </script>
+</body>
+</html>
